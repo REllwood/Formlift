@@ -401,6 +401,17 @@ describe('browser app', { skip }, () => {
     await page.close();
   });
 
+  test('buttons in the copy show their name once and other controls keep their labels', async () => {
+    const { page } = await openApp();
+    await scan(page, `<form><label for="name">Name</label><input id="name" autocomplete="name">
+      <button type="submit">Create test account</button><input id="send" type="submit" value="Send">
+      <button id="bare" type="button"></button></form>`);
+    const shown = await page.$$eval('#rehearsal-form .rehearsal-field', (containers) => containers.map((container) => [...container.querySelectorAll('label, button')].map((node) => node.textContent)));
+    assert.deepEqual(shown, [['Name'], ['Create test account'], ['Send'], ['Unlabelled button button']]);
+    assert.equal(await page.getAttribute('[data-control-ref="#bare"]', 'class'), 'unlabelled');
+    await page.close();
+  });
+
   test('every standard input type is kept and rebuilt with its own type', async () => {
     const { page, problems } = await openApp();
     const result = await scan(page, `<form>

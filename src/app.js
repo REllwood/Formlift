@@ -328,6 +328,7 @@ function safeControl(control, index) {
     field = document.createElement('button');
     field.type = control.type === 'reset' ? 'button' : control.type === 'image' ? 'submit' : control.type;
     field.textContent = control.accessibleName || `Unlabelled ${control.type} button`;
+    if (!control.accessibleName) field.className = 'unlabelled';
   } else {
     field = document.createElement('input');
     field.type = control.type;
@@ -363,7 +364,8 @@ function safeControl(control, index) {
   if (control.sensitive) notes.push('sensitive role');
   if (control.tabIndex !== null) notes.push(`tabindex ${control.tabIndex}`);
   reference.textContent = `${notes.join('; ')}.`;
-  container.append(label, field, ...descriptions, reference);
+  // A button's own text already shows its name, so a separate label would show it twice.
+  container.append(...(field instanceof HTMLButtonElement ? [] : [label]), field, ...descriptions, reference);
   return container;
 }
 
