@@ -46,11 +46,11 @@ cd Formlift
 npm start
 ```
 
-Open http://127.0.0.1:4177, press **Load defect fixture**, then **Scan supplied form** and **Prepare rehearsal**. Paste your own form's HTML in place of the fixture when you're ready.
+Open http://127.0.0.1:4177, press **Load defect fixture**, then **Scan supplied form** and **Prepare rehearsal**. Paste your own form's HTML in place of the fixture when you are ready.
 
 ## Status
 
-v0.1 works on form HTML you paste in. It doesn't inspect a live tab or intercept real submissions, and it isn't an accessibility certification. Next up are Playwright export and mobile keyboard rehearsal.
+v0.1 works on form HTML you paste in. It does not inspect a live tab or intercept real submissions, and it is not an accessibility certification. Next up are Playwright export and mobile keyboard rehearsal.
 
 ## Development
 
@@ -59,7 +59,7 @@ npm test        # core, server and browser tests
 npm run check   # tests plus syntax checks
 ```
 
-The browser tests drive the app in Chromium through [Playwright](https://playwright.dev). Playwright isn't a dependency, so the browser tests are skipped when it isn't installed. To run them:
+The browser tests drive the app in Chromium through [Playwright](https://playwright.dev). Playwright is not a dependency, so the browser tests are skipped when it is not installed. To run them:
 
 ```sh
 npm install --no-save playwright
