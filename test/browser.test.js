@@ -481,12 +481,26 @@ describe('browser app', { skip }, () => {
       await page.reload();
       await scan(page, formA);
       assert.deepEqual(await notesOf(page), ['First', 'Third']);
-      page.once('dialog', (dialog) => dialog.dismiss());
+      let nativeDialogs = 0;
+      page.on('dialog', (dialog) => {
+        nativeDialogs += 1;
+        dialog.dismiss();
+      });
       await page.click('#clear-notes');
+      await page.waitForSelector('#confirm-dialog[open]');
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Cancel');
+      await page.click('#confirm-dialog button[value="cancel"]');
+      await page.waitForFunction(() => document.activeElement.id === 'clear-notes');
+      await page.click('#clear-notes');
+      await page.waitForSelector('#confirm-dialog[open]');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#confirm-dialog', { state: 'hidden' });
       assert.deepEqual(await notesOf(page), ['First', 'Third']);
-      page.once('dialog', (dialog) => dialog.accept());
       await page.click('#clear-notes');
+      await page.click('#confirm-dialog button[value="confirm"]');
+      await page.waitForSelector('#clear-notes', { state: 'hidden' });
       assert.deepEqual(await notesOf(page), []);
+      assert.equal(nativeDialogs, 0);
       assert.equal(await page.isVisible('#clear-notes'), false);
       assert.equal(await page.evaluate(() => Object.keys(localStorage).length), 0);
       await page.close();

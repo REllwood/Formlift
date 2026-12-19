@@ -90,6 +90,13 @@ main { display: grid; grid-template-columns: minmax(19rem, 24rem) 1fr; min-heigh
 dialog { width: min(55rem, calc(100% - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); padding: 1.5rem; }
 dialog::backdrop { background: rgba(20,35,58,.58); }
 .dialog-close { float: right; }
+.confirm-dialog { width: min(28rem, calc(100% - 2rem)); padding: 0; border-top: .35rem solid var(--red); }
+.confirm-dialog form { padding: 1.5rem; }
+.confirm-dialog h2 { margin: 0 0 .5rem; font: 700 1.35rem/1.2 Georgia, serif; }
+.confirm-dialog p { margin: 0 0 1.2rem; font-size: .85rem; line-height: 1.5; }
+.confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+button.danger { background: var(--red); border-color: var(--red); color: white; }
+button.danger:hover { background: #7d2c22; }
 .report-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .report-preview { max-height: 40vh; overflow: auto; white-space: pre-wrap; background: var(--panel); padding: 1rem; font: .72rem/1.5 ui-monospace, monospace; }
 @media (max-width: 920px) {

@@ -37,7 +37,11 @@ const elements = {
   noteList: document.querySelector('#note-list'),
   clearNotes: document.querySelector('#clear-notes'),
   dialog: document.querySelector('#report-dialog'),
-  reportContent: document.querySelector('#report-content')
+  reportContent: document.querySelector('#report-content'),
+  confirmDialog: document.querySelector('#confirm-dialog'),
+  confirmTitle: document.querySelector('#confirm-title'),
+  confirmMessage: document.querySelector('#confirm-message'),
+  confirmAccept: document.querySelector('#confirm-accept')
 };
 
 let inventory = null;
@@ -459,6 +463,20 @@ function renderNotes() {
   elements.clearNotes.hidden = notes.length === 0;
 }
 
+// The one confirmation dialog every action uses in place of the browser's confirm(). Cancel, Escape and a click on
+// the backdrop all resolve to false.
+function confirmAction({ title, message, confirmLabel }) {
+  const dialog = elements.confirmDialog;
+  elements.confirmTitle.textContent = title;
+  elements.confirmMessage.textContent = message;
+  elements.confirmAccept.textContent = confirmLabel;
+  dialog.returnValue = '';
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });
+  });
+}
+
 function deleteNote(index) {
   notes = notes.filter((_, position) => position !== index);
   const saved = saveNotes();
@@ -853,13 +871,34 @@ elements.noteForm.addEventListener('submit', (event) => {
   if (saveNotes()) setStatus('Human observation stored locally for this form. Do not include customer data or entered field text.');
   renderNotes();
 });
-elements.clearNotes.addEventListener('click', () => {
-  if (!window.confirm('Delete every observation for this form? This cannot be undone.')) return;
+elements.clearNotes.addEventListener('click', async () => {
+  const confirmed = await confirmAction({
+    title: 'Delete every observation for this form?',
+    message: 'This cannot be undone.',
+    confirmLabel: 'Delete all observations'
+  });
+  if (!confirmed) {
+    elements.clearNotes.focus();
+    return;
+  }
   notes = [];
   const saved = saveNotes();
   renderNotes();
   elements.noteInput.focus();
   if (saved) setStatus('All observations for this form were deleted.');
+});
+// The form fills the dialog, so a click that targets the dialog itself landed on the backdrop.
+elements.confirmDialog.addEventListener('click', (event) => {
+  if (event.target === elements.confirmDialog) elements.confirmDialog.close('cancel');
+});
+// Tab and Shift+Tab wrap between the dialog's buttons so focus stays inside it.
+elements.confirmDialog.addEventListener('keydown', (event) => {
+  if (event.key !== 'Tab') return;
+  const buttons = [...elements.confirmDialog.querySelectorAll('button')];
+  const [edge, next] = event.shiftKey ? [buttons[0], buttons.at(-1)] : [buttons.at(-1), buttons[0]];
+  if (document.activeElement !== edge) return;
+  event.preventDefault();
+  next.focus();
 });
 document.querySelector('#report-button').addEventListener('click', report);
 document.querySelector('#data-boundary-button').addEventListener('click', () => {
