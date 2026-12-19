@@ -110,6 +110,12 @@ button.danger:hover { background: #7d2c22; }
 }
 @media (max-width: 620px) {
   .masthead > p { display: none; }
+  /* With large text the masthead button and the section note move to their own line instead of overflowing. */
+  .masthead, .section-heading { flex-wrap: wrap; }
+  .masthead { gap: .75rem 1rem; }
+  .section-heading { row-gap: .3rem; }
+  .masthead > div, .section-heading > div { flex: 1 1 0; }
+  .empty-state h2 { overflow-wrap: break-word; }
   .inventory-strip { align-items: stretch; flex-direction: column; gap: .7rem; }
   .source-actions { flex-direction: column; }
 }

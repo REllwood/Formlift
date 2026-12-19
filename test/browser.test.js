@@ -643,6 +643,23 @@ describe('browser app', { skip }, () => {
     await page.close();
   });
 
+  test('phone layouts fit the window with text at twice its size', async () => {
+    const { page } = await openApp();
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const widths = async (state) => {
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${state} page at ${width} pixels wide`);
+      }
+    };
+    await widths('empty');
+    await page.click('#fixture-button');
+    await page.click('#scan-button');
+    await waitForStatus(page, /Inventory complete/u);
+    await widths('scanned');
+    await page.close();
+  });
+
   test('reports download as Markdown and JSON', async () => {
     const { page } = await openApp();
     await page.click('#fixture-button');
