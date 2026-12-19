@@ -106,6 +106,17 @@
     <button id="dialog-cancel-job" type="button" hidden>Stop current work</button>
     <div id="report-content"></div>
   </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button value="cancel" autofocus>Cancel</button>
+        <button id="confirm-accept" class="danger" value="confirm"></button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="/src/app.js"></script>
 </body>
 </html>

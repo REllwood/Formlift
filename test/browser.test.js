@@ -401,6 +401,17 @@ describe('browser app', { skip }, () => {
     await page.close();
   });
 
+  test('buttons in the copy show their name once and other controls keep their labels', async () => {
+    const { page } = await openApp();
+    await scan(page, `<form><label for="name">Name</label><input id="name" autocomplete="name">
+      <button type="submit">Create test account</button><input id="send" type="submit" value="Send">
+      <button id="bare" type="button"></button></form>`);
+    const shown = await page.$$eval('#rehearsal-form .rehearsal-field', (containers) => containers.map((container) => [...container.querySelectorAll('label, button')].map((node) => node.textContent)));
+    assert.deepEqual(shown, [['Name'], ['Create test account'], ['Send'], ['Unlabelled button button']]);
+    assert.equal(await page.getAttribute('[data-control-ref="#bare"]', 'class'), 'unlabelled');
+    await page.close();
+  });
+
   test('every standard input type is kept and rebuilt with its own type', async () => {
     const { page, problems } = await openApp();
     const result = await scan(page, `<form>
@@ -481,12 +492,26 @@ describe('browser app', { skip }, () => {
       await page.reload();
       await scan(page, formA);
       assert.deepEqual(await notesOf(page), ['First', 'Third']);
-      page.once('dialog', (dialog) => dialog.dismiss());
+      let nativeDialogs = 0;
+      page.on('dialog', (dialog) => {
+        nativeDialogs += 1;
+        dialog.dismiss();
+      });
       await page.click('#clear-notes');
+      await page.waitForSelector('#confirm-dialog[open]');
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Cancel');
+      await page.click('#confirm-dialog button[value="cancel"]');
+      await page.waitForFunction(() => document.activeElement.id === 'clear-notes');
+      await page.click('#clear-notes');
+      await page.waitForSelector('#confirm-dialog[open]');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#confirm-dialog', { state: 'hidden' });
       assert.deepEqual(await notesOf(page), ['First', 'Third']);
-      page.once('dialog', (dialog) => dialog.accept());
       await page.click('#clear-notes');
+      await page.click('#confirm-dialog button[value="confirm"]');
+      await page.waitForSelector('#clear-notes', { state: 'hidden' });
       assert.deepEqual(await notesOf(page), []);
+      assert.equal(nativeDialogs, 0);
       assert.equal(await page.isVisible('#clear-notes'), false);
       assert.equal(await page.evaluate(() => Object.keys(localStorage).length), 0);
       await page.close();
@@ -550,6 +575,20 @@ describe('browser app', { skip }, () => {
     await page.close();
   });
 
+  test('choosing the same file again loads it again', async () => {
+    const { page, problems } = await openApp();
+    const fixture = fileURLToPath(new URL('../fixtures/account-form.html', import.meta.url));
+    await page.setInputFiles('#html-file', fixture);
+    await waitForStatus(page, /Local fixture loaded/u);
+    assert.equal(await page.inputValue('#html-file'), '');
+    await page.fill('#html-source', '<form>edited by hand</form>');
+    await page.setInputFiles('#html-file', fixture);
+    await page.waitForFunction(() => document.querySelector('#html-source').value.includes('<title>'));
+    assert.match(await page.inputValue('#html-source'), /id="synthetic-account"/u);
+    assert.deepEqual(problems, []);
+    await page.close();
+  });
+
   test('each rehearsal shows its scenario steps', async () => {
     const { page } = await openApp();
     await scan(page, '<form><label for="a">A</label><input id="a" autocomplete="off"></form>');
@@ -589,6 +628,35 @@ describe('browser app', { skip }, () => {
     assert.equal(page.url(), before);
     assert.equal(await page.isVisible('#project'), true);
     assert.deepEqual(problems, []);
+    await page.close();
+  });
+
+  test('the scanned project fits the window without sideways scrolling at common widths', async () => {
+    const { page } = await openApp();
+    await page.click('#fixture-button');
+    await page.click('#scan-button');
+    await waitForStatus(page, /Inventory complete/u);
+    for (const width of [390, 768, 1024, 1100, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${width} pixels wide`);
+    }
+    await page.close();
+  });
+
+  test('phone layouts fit the window with text at twice its size', async () => {
+    const { page } = await openApp();
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const widths = async (state) => {
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${state} page at ${width} pixels wide`);
+      }
+    };
+    await widths('empty');
+    await page.click('#fixture-button');
+    await page.click('#scan-button');
+    await waitForStatus(page, /Inventory complete/u);
+    await widths('scanned');
     await page.close();
   });
 
