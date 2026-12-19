@@ -606,6 +606,18 @@ describe('browser app', { skip }, () => {
     await page.close();
   });
 
+  test('the scanned project fits the window without sideways scrolling at common widths', async () => {
+    const { page } = await openApp();
+    await page.click('#fixture-button');
+    await page.click('#scan-button');
+    await waitForStatus(page, /Inventory complete/u);
+    for (const width of [390, 768, 1024, 1100, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${width} pixels wide`);
+    }
+    await page.close();
+  });
+
   test('reports download as Markdown and JSON', async () => {
     const { page } = await openApp();
     await page.click('#fixture-button');

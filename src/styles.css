@@ -99,11 +99,14 @@ button.danger { background: var(--red); border-color: var(--red); color: white; 
 button.danger:hover { background: #7d2c22; }
 .report-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .report-preview { max-height: 40vh; overflow: auto; white-space: pre-wrap; background: var(--panel); padding: 1rem; font: .72rem/1.5 ui-monospace, monospace; }
+/* Side by side, the control room (24rem) and both project columns (25rem and 20rem) need 69rem. */
+@media (max-width: 68.99rem) {
+  .project-grid { display: block; }
+  .evidence { border-left: 0; border-top: 1px solid var(--rule); }
+}
 @media (max-width: 920px) {
   main { display: block; }
   .control-room { border-right: 0; border-bottom: 1px solid var(--rule); }
-  .project-grid { display: block; }
-  .evidence { border-left: 0; border-top: 1px solid var(--rule); }
 }
 @media (max-width: 620px) {
   .masthead > p { display: none; }
