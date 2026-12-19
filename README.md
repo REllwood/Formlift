@@ -28,11 +28,11 @@ Forms lose people in small ways: a field with no label, an error message a scree
 | `accessible-name` | A control with no accessible name |
 | `visible-label` | A control named only by a placeholder or `title` |
 | `error-association` | A required field with no `aria-describedby` or `aria-errormessage` in the supplied HTML |
-| `error-announcement` | Description text that isn't in an alert, status or live region |
+| `error-announcement` | A required field whose description text is not in an alert, status or live region |
 | `autocomplete` | A text, email, phone or password field with no autocomplete token |
 | `radio-group` | A radio button outside a named and labelled group |
 | `tab-order` | A negative tabindex, which Tab skips, or a positive one, which jumps the order |
-| `submit-progress` | A form with no progress text or live status region |
+| `submit-progress` | A form with a submit button but no progress text or live status region |
 
 Findings from heuristics say so through their confidence level. Source warnings flag things like a second form, duplicate ids and ARIA references to missing ids.
 
