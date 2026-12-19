@@ -841,6 +841,8 @@ document.querySelector('#scan-button').addEventListener('click', scan);
 elements.file.addEventListener('change', async () => {
   const file = elements.file.files?.[0];
   if (!file) return;
+  // Clear the choice so that choosing the same file again still fires change and loads it again.
+  elements.file.value = '';
   const content = await runJob('reading local HTML fixture', async (signal) => {
     if (file.size > 250_000) throw new RangeError('HTML fixtures are limited to 250,000 bytes.');
     if (signal.aborted) throw new DOMException('Stopped', 'AbortError');

@@ -564,6 +564,20 @@ describe('browser app', { skip }, () => {
     await page.close();
   });
 
+  test('choosing the same file again loads it again', async () => {
+    const { page, problems } = await openApp();
+    const fixture = fileURLToPath(new URL('../fixtures/account-form.html', import.meta.url));
+    await page.setInputFiles('#html-file', fixture);
+    await waitForStatus(page, /Local fixture loaded/u);
+    assert.equal(await page.inputValue('#html-file'), '');
+    await page.fill('#html-source', '<form>edited by hand</form>');
+    await page.setInputFiles('#html-file', fixture);
+    await page.waitForFunction(() => document.querySelector('#html-source').value.includes('<title>'));
+    assert.match(await page.inputValue('#html-source'), /id="synthetic-account"/u);
+    assert.deepEqual(problems, []);
+    await page.close();
+  });
+
   test('each rehearsal shows its scenario steps', async () => {
     const { page } = await openApp();
     await scan(page, '<form><label for="a">A</label><input id="a" autocomplete="off"></form>');
